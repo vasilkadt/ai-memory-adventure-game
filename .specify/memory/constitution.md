@@ -1,50 +1,218 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: unversioned template → 1.0.0 (first adoption; replaces an uncommitted 1.0.0 draft)
+- Modified principles: none (no earlier version was adopted)
+- Added principles: I. Research First; II. Memory and Game State Stay Separate; III. Claims Are Not
+  Facts; IV. AI Proposes, the Game Decides; V. Inspectable and Reproducible Decisions;
+  VI. Measurable Evaluation; VII. Modular and Testable Design; VIII. Fits the Reference Machine;
+  IX. Local and Open Source by Default; X. Only What Is Needed
+- Added sections: Technology Direction; Project Rules; Governance
+- Removed sections: none
+- Templates and guidance:
+  - ✅ updated: .specify/templates/spec-template.md (mandatory Research Relevance section)
+  - ✅ updated: .specify/templates/tasks-template.md (required tests, decision records, evaluation)
+  - ✅ updated: README.md (research purpose), CLAUDE.md (points to this constitution)
+  - ✅ no change needed: .specify/templates/plan-template.md (derives its gates from this file)
+- Deferred items: none
+-->
+
+# AI Memory Adventure Game Constitution
+
+This project is academic AI research, demonstrated through a 3D adventure game. Its core
+contribution is **detecting when a player's claim conflicts with the verified state of the game
+world**. Persistent conversational memory and state-grounded NPC dialogue support that
+contribution.
+
+**Terms used below**
+
+- **Game state**: the authoritative record of what is true in the game world.
+- **Memory**: the record of what was said in conversations, and by whom.
+- **Claim**: a statement by a player about the game world.
+- **Verified fact**: information read from the game state.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Research First
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Every spec MUST state how the feature supports the core contribution, or label it as supporting
+  work and explain why the research needs it.
+- When research and game polish compete for time or resources, research MUST take priority.
+- Game content MUST be limited to what the demonstration and experiments need.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: The game exists to make the research visible and testable.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Memory and Game State Stay Separate
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Memory and game state MUST have separate data models and separate access interfaces, even if they
+  share a database file.
+- Writing to memory MUST NOT change the game state.
+- Memory MUST NOT be used as evidence that something is true in the game world.
+- Each memory MUST record its speaker, time and source conversation.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: A conflict can only be detected if what was said and what is true are never mixed.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Claims Are Not Facts
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- A claim MUST be stored as a claim, attributed to its speaker, and never as a verified fact.
+- Each checked claim MUST be classified as supported, contradicted or unverifiable by the game
+  state.
+- Unverifiable claims MUST NOT be presented by NPCs as confirmed.
+- Repeating a claim MUST NOT change its classification; only the game state can.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: An NPC that believes everything it is told cannot reason about the world.
+
+### IV. AI Proposes, the Game Decides
+
+- No AI component may write to the game state directly.
+- AI output MUST be treated as untrusted. It may only propose actions from a defined list.
+- Deterministic game code MUST validate each proposal before applying it.
+- Invalid proposals MUST be rejected and recorded without changing the game state.
+
+**Rationale**: Model output is unpredictable, and players can manipulate it through conversation.
+
+### V. Inspectable and Reproducible Decisions
+
+- Each claim classification, memory retrieval, NPC response and action proposal MUST produce a
+  structured record.
+- That record MUST include the inputs, the evidence used, the output, any score, the model and
+  prompt versions, the settings and the random seed.
+- A recorded decision MUST be replayable from its record without calling a model again.
+- Experiments MUST pin model revisions, dependencies, data versions, settings and seeds.
+- Explanations generated by a model MUST NOT be presented as proof of how it decided.
+
+**Rationale**: Results need to be checked by others. Identical output from a fresh model run is
+not guaranteed across hardware or library versions, so records are the source of truth.
+
+### VI. Measurable Evaluation
+
+- Every experiment MUST define its question, metrics, baseline and data before it is run.
+- Conflict detection MUST report precision, recall and F1 for each class, plus latency.
+- The pretrained conflict detection model MUST be measured before any fine-tuning, and the
+  fine-tuned model MUST be compared with it on the same held-out test set.
+- Test data MUST NOT be used for training, tuning or prompt design.
+- Each reported result MUST be reproducible with a documented command. Negative results MUST be
+  reported too.
+- MVP experiments MUST use scripted or synthetic conversations only.
+
+**Rationale**: A convincing demo is not evidence; measured comparisons are.
+
+### VII. Modular and Testable Design
+
+- The game, memory, conflict detection, retrieval and dialogue generation MUST have clear
+  interfaces.
+- Models MUST be replaceable without changing game rules or experiment code.
+- Experiments MUST be able to run the AI backend without starting Godot.
+- Modules are code boundaries. They MUST NOT become separate services without an approved decision.
+
+**Rationale**: Parts that can be isolated can be tested, compared and replaced.
+
+### VIII. Fits the Reference Machine
+
+- The MVP, including the game and all its models, MUST run together on a Mac with M2 Pro and
+  16 GB of memory.
+- MVP model training MUST also be feasible on that machine.
+- Each plan that adds or changes a model MUST set memory and latency budgets, and they MUST be
+  measured before the feature is accepted.
+- AI calls MUST have a timeout and a fallback, so a slow or failed model never freezes the game.
+
+**Rationale**: Work that does not fit the available hardware cannot be finished or demonstrated.
+
+### IX. Local and Open Source by Default
+
+- The game and the main research results MUST use only models that run locally.
+- A hosted model may be used only as an optional comparison in experiments, with the project
+  owner's approval. Its results MUST be labeled and record the model version and date.
+- The licenses of all models, datasets and assets MUST be recorded and allow the intended use.
+
+**Rationale**: Local, pinned models keep results private, affordable and repeatable.
+
+### X. Only What Is Needed
+
+- Major features MUST NOT be added without the project owner's approval.
+- Each new dependency or piece of infrastructure MUST have a written reason and the project
+  owner's approval.
+- The simplest design that meets the approved spec MUST be chosen. Any exception MUST be justified
+  in the plan's Complexity Tracking table.
+
+**Rationale**: Every extra part takes time away from the research.
+
+### When Principles Conflict
+
+Principles II, III and IV, and the security rules, MUST always hold. Otherwise, valid and
+reproducible research comes first, then fitting the reference machine, then simplicity, then game
+polish. Any trade-off MUST be recorded in the plan.
+
+## Technology Direction
+
+| Area | Direction |
+|---|---|
+| 3D game and authoritative game rules | Godot 4 |
+| AI backend and experiments | Python |
+| Persistent storage | SQLite |
+| Conflict detection | PyTorch / Hugging Face: pretrained baseline, then a small fine-tuned model |
+| Dialogue | A lightweight local LLM, chosen in a plan |
+| Memory retrieval | A lightweight local embedding model, chosen in a plan |
+
+Exact versions, models and the connection between Godot and Python MUST be chosen in a plan, based
+on measurements where performance matters. Replacing a technology named here requires an amendment.
+
+## Project Rules
+
+### Testing
+
+- Game rules, memory, claim handling and action validation MUST have automated tests.
+- Automated tests MUST pass without network access, API keys or a live model, using fake or
+  recorded model output.
+- Tests MUST cover invalid output, timeouts and attempts to change the game state through
+  conversation.
+- Model quality MUST be measured by experiments, separately from the automated tests.
+- These rules are a standing request for test tasks: `/speckit-tasks` MUST include them even when a
+  feature's spec does not ask for tests.
+
+### Documentation
+
+- Setup, run and experiment commands MUST be documented and kept current with the code.
+- Each dataset MUST document its origin, how it was made, its labels, splits and limits.
+- Each trained model MUST document its base model, training data, settings and results.
+
+### Security and Privacy
+
+- Secrets MUST NOT be committed or included in the game. Variable names go in `.env.example` with
+  placeholder values. A leaked secret MUST be revoked and replaced.
+- The AI backend MUST accept connections only from the local machine by default.
+- Downloaded models MUST come from a pinned revision of a known source. Loading a model MUST NOT
+  run code from its repository without the project owner's approval.
+- Real personal data MUST NOT be used in datasets, logs or experiments.
+- A study with human participants requires an amendment covering consent, retention, deletion and
+  any required ethics approval before data is collected.
+
+### Git Workflow
+
+- Each feature MUST have a spec and plan approved by the project owner before its code is written.
+  Bug fixes, documentation and maintenance are exempt.
+- Work MUST happen on numbered branches, such as `003-feature-name`, and reach `main` through a pull
+  request with all automated tests passing.
+- Model weights, local databases and large generated files MUST NOT be committed to Git.
+- Reported results MUST identify the commit that produced them.
+
+### Architectural Decisions
+
+- Significant decisions MUST be recorded in `docs/decisions/` as short numbered files covering the
+  context, options, decision and consequences.
+- A decision is significant if it affects the research method, module boundaries, stored data
+  formats, model choice or major dependencies.
+- The project owner MUST approve each one before it is implemented.
+- Accepted records MUST NOT be rewritten. A new record replaces an old one and links to it.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution takes precedence over other project practices and documents.
+- Amendments MUST be made through a pull request that explains the change, updates affected
+  templates and is approved by the project owner.
+- Versions follow semantic versioning: MAJOR for removing or redefining a principle, MINOR for
+  adding a principle or materially expanding guidance, PATCH for clarifications.
+- Every plan and pull request MUST be checked against this constitution. A violation MUST be fixed,
+  or justified in the plan and approved by the project owner.
+- Principles II, III and IV and the security rules allow no exceptions without an amendment.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-30 | **Last Amended**: 2026-12-30

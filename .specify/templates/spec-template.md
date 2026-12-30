@@ -8,6 +8,10 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+## Research Relevance *(mandatory)*
+
+[State how this feature supports the core contribution: detecting conflicts between player claims and verified game state. If it is supporting work, say so and explain why the research needs it.]
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
