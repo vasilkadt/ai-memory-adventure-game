@@ -1,0 +1,62 @@
+### macOS
+# Finder metadata
+.DS_Store
+
+# Thumbnails
+._*
+
+# Volume root files
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+### Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+### Dependencies and caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+
+### Build output
+dist/
+build/
+out/
+
+### Tests and logs
+coverage/
+.coverage
+.pytest_cache/
+logs/
+*.log
+
+### Local databases
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite-*
+*.sqlite3-*
+
+### IDE
+.idea/
+
+### Claude Code
+# Share .claude/skills/ (Spec Kit commands); keep everything else local
+.claude/*
+!.claude/skills/
